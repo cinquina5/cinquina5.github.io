@@ -168,6 +168,27 @@ button.icon svg{fill:var(--color-tone-3);display:block}
 .graph-container .graph-bar.align-right{justify-content:flex-end;padding-right:8px}
 .graph-container .num-guesses{font-weight:bold;color:var(--tile-text-color)}
 .no-data{text-align:center}
+/* cerchietti sotto la linea del titolo: chi ha finito la Cinquina di oggi */
+.pallini{display:flex;justify-content:center;align-items:center;gap:3px;height:18px;flex-shrink:0;margin-top:5px;cursor:pointer;
+  font-size:11px;color:var(--color-tone-2);font-weight:700}
+.pallini .p{width:7px;height:7px;border-radius:50%;display:block;flex-shrink:0}
+.pallini .p.perso{background:#8b1a1a}
+.pallini .p.vinto{background:#1fe04a}
+.pallini .num{margin:0 6px 0 3px}
+.pallini .vuoto{font-weight:400;font-size:11px;color:var(--color-tone-3)}
+.pallini .etichetta{display:none;border-radius:9px;background:var(--color-tone-5);color:var(--color-tone-2);font-size:10px;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;margin-left:8px;font-style:normal}
+body.libero .pallini .etichetta{display:block}
+#altre-azioni{display:none;justify-content:center;margin:14px 0 4px}
+#altre-azioni.visibile{display:flex}
+#altre-azioni button{background:none;border:1px solid var(--color-tone-3);color:var(--color-tone-1);font-family:inherit;font-weight:700;
+  font-size:14px;border-radius:4px;padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#altre-azioni button svg{fill:var(--color-tone-1);width:20px;height:20px}
+.nuova{display:none;justify-content:center;align-items:center;border-right:1px solid var(--color-tone-1);padding-right:12px;width:50%}
+body.libero .countdown{display:none}
+body.libero .nuova{display:flex}
+#new-word-button{background:var(--color-present);color:var(--key-evaluated-text-color);font-family:inherit;font-weight:bold;
+  border-radius:4px;cursor:pointer;border:none;text-transform:uppercase;width:80%;font-size:14px;height:52px;padding:0 6px}
 #definizione{display:none;margin:8px 8px 14px;padding:12px 14px;border-radius:8px;background:var(--color-tone-5);text-align:center}
 #definizione.visibile{display:block}
 .def-titolo{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-tone-2)}
@@ -203,6 +224,7 @@ header .menu:last-child{justify-content:flex-end}
       <button id="help-button" class="icon" aria-label="Aiuto">
         <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
       </button>
+      <button id="free-button" class="icon" aria-label="Gioco libero" title="Gioco libero"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 10.48 12h.01L7.8 14.39c-.64.64-1.49.99-2.4.99-1.87 0-3.39-1.51-3.39-3.38S3.53 8.62 5.4 8.62c.91 0 1.76.35 2.44 1.03l1.13 1 1.51-1.34L9.22 8.2C8.2 7.18 6.84 6.62 5.4 6.62 2.42 6.62 0 9.04 0 12s2.42 5.38 5.4 5.38c1.44 0 2.8-.56 3.77-1.53l2.83-2.5.01.01L13.52 12h-.01l2.69-2.39c.64-.64 1.49-.99 2.4-.99 1.87 0 3.39 1.51 3.39 3.38s-1.52 3.38-3.39 3.38c-.9 0-1.76-.35-2.44-1.03l-1.14-1.01-1.51 1.34 1.27 1.12c1.02 1.01 2.37 1.57 3.82 1.57 2.98 0 5.4-2.41 5.4-5.38s-2.42-5.37-5.4-5.37z"/></svg></button>
     </div>
     <div class="title">Cinquina</div>
     <div class="menu">
@@ -214,6 +236,7 @@ header .menu:last-child{justify-content:flex-end}
       </button>
     </div>
   </header>
+  <div class="pallini" id="pallini" title="Chi ha già finito la Cinquina di oggi"></div>
   <div id="board-container"><div id="board"></div></div>
   <div id="keyboard"></div>
 
@@ -225,15 +248,16 @@ header .menu:last-child{justify-content:flex-end}
       <div class="close-icon" id="stats-close"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div>
       <div class="stats">
         <div id="definizione">
-          <div class="def-titolo">La parola di oggi</div>
+          <div class="def-titolo" id="def-titolo">La parola di oggi</div>
           <div class="def-parola" id="def-parola"></div>
           <div class="def-testo" id="def-testo"></div>
         </div>
-        <h1>Statistiche</h1>
+        <h1 id="stats-titolo">Statistiche</h1>
         <div id="statistics"></div>
         <h1>Distribuzione dei tentativi</h1>
         <div id="guess-distribution"></div>
         <div class="footer" id="stats-footer">
+          <div class="nuova"><button id="new-word-button">Nuova parola</button></div>
           <div class="countdown">
             <h1>Prossima Cinquina</h1>
             <div class="statistic-container"><div class="statistic timer" id="timer">--:--:--</div></div>
@@ -244,6 +268,7 @@ header .menu:last-child{justify-content:flex-end}
             </button>
           </div>
         </div>
+        <div id="altre-azioni"><button id="switch-button"></button></div>
       </div>
     </div>
   </div>
@@ -272,6 +297,8 @@ header .menu:last-child{justify-content:flex-end}
         </div>
       </div>
       <p><strong>Una nuova Cinquina ogni giorno!</strong></p>
+      <p><strong>I cerchietti</strong> sotto il titolo mostrano chi ha già finito la Cinquina di oggi: uno <span style="color:#8b1a1a">●</span> rosso scuro per chi non l'ha indovinata, uno <span style="color:#1fe04a">●</span> verde per chi l'ha indovinata. A mezzanotte si riparte da zero.</p>
+      <p><strong>Gioco libero:</strong> tocca il simbolo ∞ in alto a sinistra per giocare con parole a caso, quante ne vuoi. Ha statistiche sue e non tocca la Cinquina del giorno né le sue vittorie di fila. Per tornare alla Cinquina del giorno tocca il calendario nello stesso punto.</p>
     </div>
   </div>
 
@@ -290,7 +317,7 @@ header .menu:last-child{justify-content:flex-end}
         <div class="description">Per chi distingue male i colori</div></div>
         <button class="switch" id="color-blind-theme" aria-label="Colori ad alto contrasto"><span class="knob"></span></button></div>
     </section>
-    <div id="footnote"><div id="puzzle-number"></div><div>Cinquina v1.2</div></div>
+    <div id="footnote"><div id="puzzle-number"></div><div>Cinquina v1.4</div></div>
   </div>
 </div>
 
@@ -308,6 +335,8 @@ const AMMESSE = new Set("abata abati abato abavi abavo abaya abbui abete abili a
 const DATA_INIZIO = new Date(2026, 10, 26);
 const MESSAGGI_VITTORIA = ['Genio!!!', 'Magnifico', 'Notevole', 'Ottimo', 'Non male', 'Daje!'];
 const NOME = 'Cinquina';
+const ICONA_INFINITO = '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 10.48 12h.01L7.8 14.39c-.64.64-1.49.99-2.4.99-1.87 0-3.39-1.51-3.39-3.38S3.53 8.62 5.4 8.62c.91 0 1.76.35 2.44 1.03l1.13 1 1.51-1.34L9.22 8.2C8.2 7.18 6.84 6.62 5.4 6.62 2.42 6.62 0 9.04 0 12s2.42 5.38 5.4 5.38c1.44 0 2.8-.56 3.77-1.53l2.83-2.5.01.01L13.52 12h-.01l2.69-2.39c.64-.64 1.49-.99 2.4-.99 1.87 0 3.39 1.51 3.39 3.38s-1.52 3.38-3.39 3.38c-.9 0-1.76-.35-2.44-1.03l-1.14-1.01-1.51 1.34 1.27 1.12c1.02 1.01 2.37 1.57 3.82 1.57 2.98 0 5.4-2.41 5.4-5.38s-2.42-5.37-5.4-5.37z"/></svg>';
+const ICONA_CALENDARIO = '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>';
 
 // ====================== UTILITÀ DATE ======================
 function giorniTra(a, b) {
@@ -322,6 +351,7 @@ function parolaDelGiorno(d) {
 }
 
 // ====================== SALVATAGGIO ======================
+const K_LIBERO = 'cinquina-libero', K_STAT_LIBERO = 'cinquina-statistiche-libero', K_USATE = 'cinquina-libero-usate', K_MODO = 'cinquina-modo';
 const K_STATO = 'cinquina-stato', K_STAT = 'cinquina-statistiche', K_SCURO = 'cinquina-tema-scuro', K_CONTRASTO = 'cinquina-contrasto';
 function leggi(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
 function scrivi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -372,7 +402,100 @@ if (!stato || !stato.lastPlayedTs || giorniTra(new Date(stato.lastPlayedTs), ogg
 }
 let tileIndex = 0, canInput = stato.gameStatus === 'IN_PROGRESS';
 const numeroOggi = numeroDelGiorno(oggi);
-function salva() { stato.lastPlayedTs = Date.now(); scrivi(K_STATO, stato); }
+let modo = 'giorno';                 // 'giorno' = Cinquina del giorno, 'libero' = parole a caso illimitate
+const statoGiorno = stato;
+let statoLibero = leggi(K_LIBERO, null);
+let animando = false;
+function salva() { stato.lastPlayedTs = Date.now(); scrivi(modo === 'giorno' ? K_STATO : K_LIBERO, stato); }
+
+// ====================== CHI HA FINITO OGGI ======================
+// Contatori condivisi tra tutti i giocatori (servizio gratuito Abacus, senza registrazione).
+// Le chiavi contengono il numero della Cinquina: a mezzanotte cambia numero e i conteggi ripartono da zero.
+const CONTATORI = 'https://abacus.jasoncameron.dev', SPAZIO = 'cinquina5', MAX_PALLINI = 30;
+let conteggi = { vinti: 0, persi: 0 };
+const chiaveContatore = tipo => `${CONTATORI}/%s/${SPAZIO}/n${numeroOggi}-${tipo}`;
+async function leggiContatore(tipo) {
+  try { const r = await fetch(chiaveContatore(tipo).replace('%s', 'get'), { cache: 'no-store' });
+    if (r.status === 404) return 0;            // nessuno ancora: il contatore non esiste
+    if (!r.ok) return null; return (await r.json()).value || 0; } catch (e) { return null; }
+}
+async function aggiornaPallini() {
+  const [v, p] = await Promise.all([leggiContatore('vinti'), leggiContatore('persi')]);
+  if (v !== null) conteggi.vinti = v; if (p !== null) conteggi.persi = p;
+  disegnaPallini();
+}
+function disegnaPallini() {
+  const { vinti, persi } = conteggi, el = document.getElementById('pallini');
+  let h = '';
+  if (vinti + persi === 0) h = '<span class="vuoto">Nessuno ha ancora finito la Cinquina di oggi</span>';
+  else if (vinti + persi <= MAX_PALLINI)
+    h = '<span class="p perso"></span>'.repeat(persi) + '<span class="p vinto"></span>'.repeat(vinti);
+  else   // troppi per un pallino a testa: un pallino per colore con il numero accanto
+    h = `<span class="p perso"></span><span class="num">${persi}</span><span class="p vinto"></span><span class="num">${vinti}</span>`;
+  el.innerHTML = h + '<em class="etichetta">Gioco libero</em>';
+  el.title = `Cinquina di oggi: ${vinti} ${vinti === 1 ? 'ha indovinato' : 'hanno indovinato'}, ${persi} no`;
+}
+// Conta la partita del giorno appena finita (una volta sola per dispositivo; se manca la rete riprova alla prossima apertura).
+async function contaPartita() {
+  if (statoGiorno.gameStatus === 'IN_PROGRESS' || statoGiorno.contato) return;
+  if (statoGiorno.solution !== parolaDelGiorno(new Date())) return;
+  try {
+    const tipo = statoGiorno.gameStatus === 'WIN' ? 'vinti' : 'persi';
+    const r = await fetch(chiaveContatore(tipo).replace('%s', 'hit'), { cache: 'no-store' });
+    if (!r.ok) return;
+    conteggi[tipo] = (await r.json()).value || conteggi[tipo] + 1;
+    statoGiorno.contato = true; scrivi(K_STATO, statoGiorno);
+    disegnaPallini();
+  } catch (e) { }
+}
+document.getElementById('pallini').addEventListener('click', () => {
+  const { vinti, persi } = conteggi;
+  toast(vinti + persi === 0 ? 'Nessuno ha ancora finito la Cinquina di oggi'
+    : `Oggi ${vinti} ${vinti === 1 ? 'ha indovinato' : 'hanno indovinato'}, ${persi} no`, 2000);
+});
+
+// ====================== GIOCO LIBERO ======================
+// Parola a caso tra le soluzioni, esclusa quella di oggi e quelle dei prossimi 365 giorni
+// (per non svelare le Cinquine future) e quelle già uscite nel gioco libero.
+function parolaLibera() {
+  const L = SOLUZIONI.length, vietate = new Set();
+  for (let i = 0; i <= 365 && i < L; i++) vietate.add(SOLUZIONI[(((numeroOggi - 1 + i) % L) + L) % L]);
+  let usate = leggi(K_USATE, []);
+  const giaUsate = new Set(usate);
+  let cand = SOLUZIONI.filter(p => !vietate.has(p) && !giaUsate.has(p));
+  if (!cand.length) { usate = []; cand = SOLUZIONI.filter(p => !vietate.has(p)); }
+  if (!cand.length) cand = SOLUZIONI;
+  const p = cand[Math.floor(Math.random() * cand.length)];
+  usate.push(p); scrivi(K_USATE, usate);
+  return p;
+}
+function nuovaPartitaLibera() {
+  statoLibero = { boardState: Array(6).fill(''), evaluations: Array(6).fill(null), rowIndex: 0, solution: parolaLibera(),
+    gameStatus: 'IN_PROGRESS', lastPlayedTs: null, hardMode: !!statoGiorno.hardMode };
+  return statoLibero;
+}
+function cambiaModo(m, nuova) {
+  if (animando) return;
+  if (m === 'libero') stato = (!nuova && statoLibero && statoLibero.gameStatus === 'IN_PROGRESS') ? statoLibero : nuovaPartitaLibera();
+  else stato = statoGiorno;
+  modo = m; scrivi(K_MODO, m);
+  salva(); ridisegna();
+  if (m === 'libero' && nuova) toast('Nuova parola', 1000);
+  if (m === 'giorno' && stato.gameStatus !== 'IN_PROGRESS') setTimeout(apriStatistiche, 300);
+}
+function ridisegna() {
+  document.body.classList.toggle('libero', modo === 'libero');
+  const fb = document.getElementById('free-button');
+  fb.innerHTML = modo === 'libero' ? ICONA_CALENDARIO : ICONA_INFINITO;
+  fb.setAttribute('aria-label', modo === 'libero' ? 'Torna alla Cinquina del giorno' : 'Gioco libero');
+  fb.title = fb.getAttribute('aria-label');
+  document.getElementById('toaster').innerHTML = '';
+  righe.forEach(r => { r.row.classList.remove('invalid'); r.tiles.forEach(t => { delete t.dataset.animation; t.classList.remove('fade'); }); });
+  if (stato.gameStatus === 'IN_PROGRESS') stato.boardState[stato.rowIndex] = '';
+  for (let r = 0; r < 6; r++) disegnaRigaStatica(r);
+  tileIndex = 0; canInput = stato.gameStatus === 'IN_PROGRESS';
+  coloraTastiera();
+}
 
 // ====================== DISEGNO GRIGLIA ======================
 const $board = document.getElementById('board');
@@ -460,17 +583,22 @@ function invia() {
   stato.evaluations[r] = ev; stato.rowIndex = r + 1;
   const vinto = ev.every(x => x === 'correct'), finito = vinto || stato.rowIndex >= 6;
   if (finito) {
-    aggiornaStatistiche(vinto, !!stato.lastCompletedTs && giorniTra(new Date(stato.lastCompletedTs), new Date()) === 1, stato.rowIndex);
-    stato.lastCompletedTs = Date.now();
+    if (modo === 'giorno') {
+      aggiornaStatistiche(vinto, !!stato.lastCompletedTs && giorniTra(new Date(stato.lastCompletedTs), new Date()) === 1, stato.rowIndex, K_STAT);
+      stato.lastCompletedTs = Date.now();
+    } else aggiornaStatistiche(vinto, true, stato.rowIndex, K_STAT_LIBERO);
     stato.gameStatus = vinto ? 'WIN' : 'FAIL';
   }
   tileIndex = 0; canInput = false; salva();
+  if (finito && modo === 'giorno') contaPartita();
+  const modoTurno = modo; animando = true;
   rivela(r, ev, () => {
+    animando = false;
     coloraTastiera();
     if (!finito) { canInput = true; return; }
     if (vinto) { saltella(r); toast(MESSAGGI_VITTORIA[r], 2000); }
     else toast(stato.solution.toUpperCase(), Infinity);
-    setTimeout(apriStatistiche, 2500);
+    setTimeout(() => { if (modo === modoTurno) apriStatistiche(); }, 2500);
   });
 }
 function rivela(r, ev, fine) {
@@ -499,8 +627,8 @@ function toast(testo, durata = 1000) {
 }
 
 // ====================== STATISTICHE ======================
-function aggiornaStatistiche(vinto, diFila, tentativi) {
-  const s = leggi(K_STAT, STAT_VUOTE);
+function aggiornaStatistiche(vinto, diFila, tentativi, chiave) {
+  const s = leggi(chiave, JSON.parse(JSON.stringify(STAT_VUOTE)));
   if (vinto) { s.guesses[tentativi] += 1; s.currentStreak = diFila ? s.currentStreak + 1 : 1; }
   else { s.currentStreak = 0; s.guesses.fail += 1; }
   s.maxStreak = Math.max(s.currentStreak, s.maxStreak);
@@ -508,12 +636,18 @@ function aggiornaStatistiche(vinto, diFila, tentativi) {
   s.winPercentage = Math.round(s.gamesWon / s.gamesPlayed * 100);
   let tot = 0; for (let i = 1; i <= 6; i++) tot += i * s.guesses[i];
   s.averageGuesses = s.gamesWon ? Math.round(tot / s.gamesWon) : 0;
-  scrivi(K_STAT, s);
+  scrivi(chiave, s);
 }
 const ETICHETTE = { gamesPlayed: 'Partite', winPercentage: '% Vittorie', currentStreak: 'Vinte di fila', maxStreak: 'Record di vittorie in fila' };
 let timerId = null;
 function apriStatistiche() {
-  const s = leggi(K_STAT, STAT_VUOTE);
+  const libero = modo === 'libero';
+  const s = leggi(libero ? K_STAT_LIBERO : K_STAT, STAT_VUOTE);
+  document.getElementById('stats-titolo').textContent = libero ? 'Statistiche del gioco libero' : 'Statistiche';
+  document.getElementById('def-titolo').textContent = libero ? 'La parola era' : 'La parola di oggi';
+  const sw = document.getElementById('switch-button');
+  sw.innerHTML = libero ? ICONA_CALENDARIO + 'Torna alla Cinquina del giorno' : ICONA_INFINITO + 'Gioco libero: altre parole';
+  document.getElementById('altre-azioni').classList.toggle('visibile', libero || stato.gameStatus !== 'IN_PROGRESS');
   const st = document.getElementById('statistics'); st.innerHTML = '';
   for (const k in ETICHETTE) st.insertAdjacentHTML('beforeend',
     `<div class="statistic-container"><div class="statistic">${s[k]}</div><div class="label">${ETICHETTE[k]}</div></div>`);
@@ -555,7 +689,7 @@ document.getElementById('stats-overlay').addEventListener('click', e => { if (e.
 // ====================== CONDIVISIONE ======================
 function testoCondivisione() {
   const contrasto = document.body.classList.contains('colorblind'), scuro = document.body.classList.contains('nightmode');
-  let t = `${NOME} n°${numeroOggi} ${stato.gameStatus === 'WIN' ? stato.rowIndex : 'X'}/6${stato.hardMode ? '*' : ''}\n\n`;
+  let t = `${modo === 'libero' ? NOME + ' libera' : NOME + ' n°' + numeroOggi} ${stato.gameStatus === 'WIN' ? stato.rowIndex : 'X'}/6${stato.hardMode ? '*' : ''}\n\n`;
   const righeTxt = [];
   stato.evaluations.forEach(ev => { if (!ev) return;
     righeTxt.push(ev.map(v => v === 'correct' ? (contrasto ? '🟧' : '🟩') : v === 'present' ? (contrasto ? '🟦' : '🟨') : (scuro ? '⬛' : '⬜')).join('')); });
@@ -586,6 +720,14 @@ function chiudiPagine(subito) {
   });
 }
 document.getElementById('help-button').addEventListener('click', () => apriPagina('help-page'));
+document.getElementById('free-button').addEventListener('click', () => { chiudiPagine(true); cambiaModo(modo === 'libero' ? 'giorno' : 'libero', false); });
+document.getElementById('new-word-button').addEventListener('click', e => { e.stopPropagation(); chiudiStatistiche(); cambiaModo('libero', true); });
+document.getElementById('switch-button').addEventListener('click', e => {
+  e.stopPropagation(); const verso = modo === 'libero' ? 'giorno' : 'libero';
+  const m = document.getElementById('stats-modal'); m.classList.remove('closing');
+  document.getElementById('stats-overlay').classList.remove('open'); clearInterval(timerId);
+  cambiaModo(verso, false);
+});
 document.getElementById('stats-button').addEventListener('click', () => { chiudiPagine(true); apriStatistiche(); });
 document.getElementById('settings-button').addEventListener('click', () => { aggiornaInterruttori(); apriPagina('settings-page'); });
 document.querySelectorAll('.page-close').forEach(b => b.addEventListener('click', () => chiudiPagine()));
@@ -599,7 +741,7 @@ function aggiornaInterruttori() {
   hm.classList.toggle('disabled', bloccato);
   document.getElementById('dark-theme').classList.toggle('checked', document.body.classList.contains('nightmode'));
   document.getElementById('color-blind-theme').classList.toggle('checked', document.body.classList.contains('colorblind'));
-  document.getElementById('puzzle-number').textContent = '#' + numeroOggi;
+  document.getElementById('puzzle-number').textContent = modo === 'libero' ? 'Gioco libero' : '#' + numeroOggi;
 }
 document.getElementById('hard-mode').addEventListener('click', () => {
   if (document.getElementById('hard-mode').classList.contains('disabled')) {
@@ -619,8 +761,12 @@ document.getElementById('color-blind-theme').addEventListener('click', () => { i
   // una riga in corso non confermata non viene ripristinata (come l'originale)
   if (stato.gameStatus === 'IN_PROGRESS') { stato.boardState[stato.rowIndex] = ''; disegnaRigaStatica(stato.rowIndex); }
   coloraTastiera(); salva();
+  document.getElementById('free-button').innerHTML = ICONA_INFINITO;
+  const riprendiLibero = leggi(K_MODO, 'giorno') === 'libero' && stato.gameStatus !== 'IN_PROGRESS';
+  if (riprendiLibero) cambiaModo('libero', false);
   if (!leggi(K_STAT, null) && !ripristinato && stato.rowIndex === 0) setTimeout(() => apriPagina('help-page'), 100);
-  if (ripristinato && stato.gameStatus !== 'IN_PROGRESS') setTimeout(apriStatistiche, 400);
+  if (!riprendiLibero && ripristinato && stato.gameStatus !== 'IN_PROGRESS') setTimeout(apriStatistiche, 400);
+  disegnaPallini(); aggiornaPallini().then(contaPartita); setInterval(aggiornaPallini, 60000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
